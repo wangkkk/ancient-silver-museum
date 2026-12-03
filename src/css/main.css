@@ -1,0 +1,82 @@
+:root {
+      --paper: #f6f1e7;
+      --paper-card: #fbf8f1;
+      --ink: #231f20;
+      --ink-muted: #5c5346;
+      --cinnabar: #a63429;
+      --cinnabar-dark: #82231a;
+      --gold: #b8863b;
+      --celadon: #3d6b5e;
+      --border-warm: #dfd4c0;
+    }
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: "Inter", "PingFang SC", "Noto Serif SC", "Microsoft YaHei", sans-serif;
+      background-image: radial-gradient(rgba(184, 134, 59, 0.07) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    .font-serif-cn {
+      font-family: "Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
+    }
+    @keyframes kenBurnsSlow {
+      0% { transform: scale(1.0) translate(0%, 0%); }
+      50% { transform: scale(1.12) translate(-2.4%, -1.4%); }
+      100% { transform: scale(1.04) translate(1.8%, 0.8%); }
+    }
+    .cinema-active {
+      animation: kenBurnsSlow 18s ease-in-out infinite alternate;
+    }
+    .cinema-paused {
+      transform: scale(1.02);
+      transition: transform 0.6s ease;
+    }
+    .seal-badge {
+      border: 1.5px solid var(--cinnabar);
+      color: var(--cinnabar);
+      background: rgba(166, 52, 41, 0.06);
+      font-family: "Songti SC", "STSong", serif;
+    }
+    .scroll-card {
+      background: var(--paper-card);
+      border: 1px solid var(--border-warm);
+      box-shadow: 0 4px 16px rgba(60, 42, 20, 0.05);
+    }
+    @keyframes popoverFade {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .popover-show {
+      animation: popoverFade 0.16s ease-out forwards;
+    }
+    .svg-bar {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .svg-bar:hover {
+      opacity: 0.85;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #ede5d5; }
+    ::-webkit-scrollbar-thumb { background: #c5b497; border-radius: 999px; }
+
+/* 巡游短片宽银幕电影感与切幕转场 */
+.tour-letterbox::before,
+.tour-letterbox::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18px;
+  background: rgba(12, 10, 8, 0.88);
+  z-index: 5;
+  pointer-events: none;
+}
+.tour-letterbox::before { top: 0; }
+.tour-letterbox::after { bottom: 0; }
+@keyframes sceneFadeIn {
+  from { opacity: 0.35; filter: brightness(0.75); }
+  to { opacity: 1; filter: brightness(1); }
+}
+.scene-fade {
+  animation: sceneFadeIn 0.7s ease-out;
+}

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大千银两：用RMB，一键测算各朝代每月生活成本</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="./css/main.css" />
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-200 selection:text-stone-900">
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#f6f1e7]/92 border-b border-[#dfd4c0]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-[#a63429] text-[#fbf8f1] flex items-center justify-center font-serif-cn font-bold text-lg shadow-sm shrink-0">
+          银
+        </div>
+        <div class="truncate">
+          <h1 class="font-serif-cn font-bold text-sm sm:text-lg tracking-wide text-[#231f20] truncate">
+            大千银两：用RMB，一键测算各朝代每月生活成本
+          </h1>
+          <p class="text-xs text-[#6e6252] hidden sm:block">
+            含三餐饭菜、衣裳鞋袜、看病抓药、娶妻养娃 · 悬停 ? 即看史料换算依据
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-tour" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-[#231f20] text-[#fbf8f1] hover:bg-[#3d3632] transition cursor-pointer">
+          <i data-lucide="clapperboard" class="w-4 h-4"></i>
+          <span id="tour-label">巡游短片</span>
+        </button>
+        <button id="btn-sound" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs sm:text-sm border border-[#d4c5ab] bg-[#fbf8f1] text-[#5c5346] hover:bg-[#efe6d5] transition cursor-pointer" title="切换算盘与古风音效">
+          <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+          <span class="hidden sm:inline" id="sound-label">音效开</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6">
+
+    <!-- 一、沉浸式动态画卷舞台 -->
+    <section class="relative rounded-2xl overflow-hidden border border-[#d6c7ae] shadow-lg bg-[#1c1814]">
+      <div class="relative h-72 sm:h-84 md:h-[400px] w-full overflow-hidden">
+        <img id="hero-img" src="./assets/images/tang.jpg" alt="时代市集画卷" class="w-full h-full object-cover cinema-active" />
+        <canvas id="ambient-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#16120e] via-[#16120e]/45 to-transparent"></div>
+
+        <!-- 短片播放顶部进度条 -->
+        <div id="tour-progress-wrap" class="hidden absolute top-0 inset-x-0 h-1.5 bg-black/50 z-20">
+          <div id="tour-progress-bar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="absolute top-3.5 left-3.5 sm:top-5 sm:left-5 flex flex-wrap items-center gap-2 z-10">
+          <span id="era-pill" class="px-3 py-1 rounded-full text-xs font-medium bg-[#a63429]/90 text-[#fbf8f1] backdrop-blur-sm border border-amber-200/30">--</span>
+          <button id="btn-cinema-toggle" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-black/50 text-amber-100 hover:bg-black/70 border border-white/20 backdrop-blur-sm transition cursor-pointer">
+            <i id="cinema-icon" data-lucide="pause" class="w-3.5 h-3.5"></i>
+            <span id="cinema-label">动态画卷中</span>
+          </button>
+          <span id="tour-status-badge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 text-stone-900 shadow">
+            <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+            <span id="tour-chapter-text">短片巡游 1/8 幕</span>
+          </span>
+        </div>
+
+        <div class="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 bg-black/60 backdrop-blur-md border border-amber-300/35 rounded-xl px-3.5 py-2 text-right text-[#fbf8f1]">
+          <div class="text-[11px] text-amber-200/90 flex items-center justify-end gap-1.5">
+            <span>本时代货币基准</span>
+            <button id="btn-era-basis" type="button" data-hover-type="era" class="hover-basis-trigger w-4 h-4 rounded-full bg-amber-400/25 hover:bg-amber-400 text-amber-200 hover:text-stone-900 inline-flex items-center justify-center text-[10px] font-bold transition cursor-help">?</button>
+          </div>
+          <div class="font-serif-cn text-base sm:text-xl font-bold text-amber-300" id="hero-rate">--</div>
+          <div class="text-[11px] text-stone-300" id="hero-unit-note">--</div>
+        </div>
+
+        <div class="absolute bottom-0 inset-x-0 p-4 sm:p-6 space-y-3">
+          <div class="max-w-3xl space-y-1">
+            <h2 id="hero-title" class="font-serif-cn text-xl sm:text-3xl font-bold text-[#fbf8f1] tracking-wide drop-shadow">--</h2>
+            <p id="hero-subtitle" class="text-xs sm:text-sm text-stone-200/95 leading-relaxed line-clamp-2 sm:line-clamp-none">--</p>
+          </div>
+          <div id="era-tabs" class="flex flex-wrap gap-1.5 sm:gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 二、现代人民币 ↔ 跨时代货币即时速算条 -->
+    <section class="scroll-card rounded-2xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="seal-badge px-2 py-0.5 rounded text-xs font-bold">速算</span>
+          <h3 class="font-serif-cn font-bold text-base text-[#231f20]">跨时代购买力即时换算</h3>
+          <div class="flex items-center gap-2 bg-[#f1e9da] border border-[#d6c7ae] rounded-xl px-3 py-1">
+            <span class="text-xs font-medium text-[#6e6252]">输入金额</span>
+            <input id="quick-rmb-input" type="number" min="1" max="10000000" step="100" value="1000" class="w-24 bg-white border border-[#d6c7ae] rounded-lg px-2 py-0.5 text-sm font-bold text-[#a63429] focus:outline-none focus:ring-2 focus:ring-[#a63429]/30" />
+            <span class="text-xs font-bold text-[#231f20]">元 RMB</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-quick-val="100" class="quick-preset px-2.5 py-1 rounded-lg text-xs bg-[#efe6d5] hover:bg-[#e3d5bc] text-[#4a4035] transition cursor-pointer">¥100</button>
+          <button type="button" data-quick-val="1000" class="quick-preset px-2.5 py-1 rounded-lg text-xs bg-[#efe6d5] hover:bg-[#e3d5bc] text-[#4a4035] transition cursor-pointer">¥1,000</button>
+          <button type="button" data-quick-val="10000" class="quick-preset px-2.5 py-1 rounded-lg text-xs bg-[#efe6d5] hover:bg-[#e3d5bc] text-[#4a4035] transition cursor-pointer">¥10,000</button>
+        </div>
+      </div>
+      <div id="quick-convert-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
+    </section>
+
+    <!-- 三、身份职位扮演区 + 家庭配置（娶妻/孩子）+ 月/年模拟 -->
+    <section class="scroll-card rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="user-round-check" class="w-5 h-5 text-[#a63429]"></i>
+            <h3 class="font-serif-cn font-bold text-lg text-[#231f20]">第一步：选择身份职位与家庭状况</h3>
+          </div>
+          <p class="text-xs text-[#6e6252] mt-0.5">鼠标移到任意 <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#a63429]/15 text-[#a63429] font-bold text-[10px]">?</span> 无需点击即浮现史料依据；可自由开启娶妻与生娃计算养家成本</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-sim-month" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#3d6b5e] hover:bg-[#2d5248] text-[#fbf8f1] shadow-sm transition cursor-pointer">
+            <i data-lucide="calendar-days" class="w-4 h-4"></i>
+            <span>一键模拟一个月</span>
+          </button>
+          <button id="btn-one-click-sim" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#a63429] hover:bg-[#82231a] text-[#fbf8f1] shadow-sm transition cursor-pointer">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>一键模拟一年</span>
+          </button>
+
+          <div class="inline-flex rounded-xl bg-[#ede5d5] p-1 border border-[#d6c7ae]">
+            <button id="tab-market" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer bg-[#fbf8f1] text-[#231f20] shadow-sm">
+              自己去买
+            </button>
+            <button id="tab-sim" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer text-[#6e6252] hover:text-[#231f20]">
+              模拟账本
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 职位卡片列表 -->
+      <div id="roles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- 自定义家庭选项条：娶妻 / 彩礼喜宴 / 孩子数量 -->
+      <div class="rounded-xl bg-[#f3ecde] border border-[#dfd2ba] p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-4">
+          <!-- 娶妻开关 -->
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-[#231f20] flex items-center gap-1">
+              <span>💍 婚姻状态：</span>
+            </span>
+            <div class="inline-flex rounded-lg bg-[#e6dcc8] p-0.5 border border-[#d4c4a8]">
+              <button id="btn-single" type="button" class="px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer">单身独居</button>
+              <button id="btn-married" type="button" class="px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer">已婚娶妻</button>
+            </div>
+            <button type="button" data-hover-type="family_wife" class="hover-basis-trigger w-5 h-5 rounded-full bg-[#a63429]/12 hover:bg-[#a63429] text-[#a63429] hover:text-white inline-flex items-center justify-center text-[11px] font-bold transition cursor-help">?</button>
+          </div>
+
+          <!-- 是否计入彩礼婚宴（仅已婚时显示） -->
+          <label id="dowry-toggle-wrap" class="hidden inline-flex items-center gap-1.5 text-xs text-[#4a4035] cursor-pointer select-none bg-[#fbf8f1] px-2.5 py-1 rounded-lg border border-[#d6c7ae]">
+            <input id="chk-dowry" type="checkbox" class="accent-[#a63429] w-3.5 h-3.5 cursor-pointer" />
+            <span>含今年办喜酒/彩礼</span>
+            <span id="dowry-cost-tag" class="font-bold text-[#a63429]"></span>
+          </label>
+
+          <!-- 孩子数量选择 -->
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-[#231f20]">👶 养育孩子：</span>
+            <div class="inline-flex items-center gap-1 bg-[#fbf8f1] border border-[#d4c4a8] rounded-lg px-1.5 py-0.5">
+              <button id="btn-child-dec" type="button" class="w-6 h-6 rounded bg-[#ede5d5] hover:bg-[#decbb0] text-[#231f20] font-bold flex items-center justify-center cursor-pointer">−</button>
+              <span id="child-count-label" class="w-10 text-center text-xs font-bold text-[#231f20]">0 个</span>
+              <button id="btn-child-inc" type="button" class="w-6 h-6 rounded bg-[#231f20] hover:bg-[#a63429] text-[#fbf8f1] font-bold flex items-center justify-center cursor-pointer">+</button>
+            </div>
+            <button type="button" data-hover-type="family_child" class="hover-basis-trigger w-5 h-5 rounded-full bg-[#a63429]/12 hover:bg-[#a63429] text-[#a63429] hover:text-white inline-flex items-center justify-center text-[11px] font-bold transition cursor-help">?</button>
+          </div>
+        </div>
+
+        <!-- 实时显示家庭增量花费摘要 -->
+        <div id="family-extra-summary" class="text-xs font-medium text-[#5c5346] bg-[#fbf8f1] px-3 py-1.5 rounded-lg border border-[#dfd2ba]">
+          当前：单身一人，无额外养家支出
+        </div>
+      </div>
+    </section>
+
+    <!-- 四、模式 A：自己去买（逛市集） -->
+    <section id="view-market" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <i data-lucide="store" class="w-5 h-5 text-[#a63429]"></i>
+            <h3 class="font-serif-cn font-bold text-lg text-[#231f20]" id="market-title">真实物价市集</h3>
+            <span class="text-xs text-[#6e6252]">（含三餐、衣裳鞋袜、看病抓药、柴米日用、房租置业 · 悬停 <strong>?</strong> 看依据）</span>
+          </div>
+          <div id="category-filters" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- 右侧：随身账房算盘 -->
+      <aside class="lg:col-span-4 scroll-card rounded-2xl p-4 sm:p-5 lg:sticky lg:top-20 space-y-4">
+        <div class="flex items-center justify-between border-b border-[#e5dac6] pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="scroll-text" class="w-5 h-5 text-[#a63429]"></i>
+            <h3 class="font-serif-cn font-bold text-base text-[#231f20]">随身账房 · 消费清单</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="inline-flex rounded-lg bg-[#ede5d5] p-0.5 text-[11px] border border-[#d6c7ae]">
+              <button id="cart-period-month" type="button" class="px-2 py-0.5 rounded font-medium cursor-pointer transition">按月预算</button>
+              <button id="cart-period-year" type="button" class="px-2 py-0.5 rounded font-medium cursor-pointer transition">按年预算</button>
+            </div>
+            <button id="btn-clear-cart" type="button" class="text-xs text-[#7c6f5e] hover:text-[#a63429] underline transition cursor-pointer">清空</button>
+          </div>
+        </div>
+
+        <div class="bg-[#f2ebdc] rounded-xl p-3.5 space-y-2 border border-[#e0d4be]">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-[#6e6252]">身份：<strong id="cart-role-name" class="text-[#231f20]">--</strong></span>
+            <span class="font-bold text-[#3d6b5e]" id="cart-role-income">--</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span class="text-xs text-[#6e6252]">已花销（RMB）</span>
+            <span class="font-serif-cn text-2xl font-bold text-[#a63429]" id="cart-spent-rmb">¥0</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#e2d7c2] rounded-full overflow-hidden">
+            <div id="cart-progress-bar" class="h-full bg-[#3d6b5e] transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span id="cart-remaining-label" class="font-medium text-[#3d6b5e]">结余 ¥0</span>
+            <span id="cart-ancient-spent" class="text-[#7c6f5e]">--</span>
+          </div>
+        </div>
+
+        <div id="cart-comment-box" class="rounded-xl p-3 text-xs leading-relaxed bg-amber-50/80 border border-amber-200/80 text-[#5c4828]">--</div>
+
+        <div id="cart-items-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+
+        <div class="pt-2 border-t border-[#e5dac6] grid grid-cols-2 gap-2">
+          <button id="btn-cart-sim" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#231f20] text-[#fbf8f1] hover:bg-[#3a3330] transition cursor-pointer">
+            一键装入日常必买
+          </button>
+          <button id="btn-export-receipt" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#efe6d5] text-[#231f20] hover:bg-[#e3d5bc] border border-[#d6c7ae] transition cursor-pointer">
+            查看结账判词
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 五、模式 B：一键模拟账本（月/年 + 娶妻养娃 + 零依赖高精 SVG 图表） -->
+    <section id="view-sim" class="hidden space-y-6">
+      <div class="scroll-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#e5dac6] pb-4">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="sim-period-badge" class="seal-badge px-2 py-0.5 rounded text-xs font-bold">单月模拟</span>
+              <h3 id="sim-headline" class="font-serif-cn text-xl font-bold text-[#231f20]">--</h3>
+            </div>
+            <p id="sim-verdict" class="text-sm text-[#5c5346] mt-1.5 leading-relaxed">--</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="inline-flex rounded-xl bg-[#ede5d5] p-1 border border-[#d6c7ae]">
+              <button id="sim-toggle-month" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer">模拟一个月</button>
+              <button id="sim-toggle-year" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer">模拟一年</button>
+            </div>
+            <button id="btn-back-market" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#efe6d5] text-[#231f20] hover:bg-[#e3d5bc] border border-[#d6c7ae] transition cursor-pointer">
+              返回自己买
+            </button>
+          </div>
+        </div>
+
+        <!-- 四大核心指标卡 -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="rounded-xl bg-[#f3ecde] border border-[#e2d6c0] p-3.5">
+            <div id="sim-kpi-income-title" class="text-xs text-[#6e6252]">总收入（RMB）</div>
+            <div id="sim-kpi-income" class="font-serif-cn text-xl sm:text-2xl font-bold text-[#3d6b5e] mt-1">¥0</div>
+            <div id="sim-kpi-income-ancient" class="text-[11px] text-[#7c6f5e] mt-0.5">--</div>
+          </div>
+          <div class="rounded-xl bg-[#f3ecde] border border-[#e2d6c0] p-3.5">
+            <div id="sim-kpi-expense-title" class="text-xs text-[#6e6252]">总花销（含衣食医住养家）</div>
+            <div id="sim-kpi-expense" class="font-serif-cn text-xl sm:text-2xl font-bold text-[#a63429] mt-1">¥0</div>
+            <div id="sim-kpi-expense-ancient" class="text-[11px] text-[#7c6f5e] mt-0.5">--</div>
+          </div>
+          <div class="rounded-xl bg-[#f3ecde] border border-[#e2d6c0] p-3.5">
+            <div id="sim-kpi-net-title" class="text-xs text-[#6e6252]">结余 / 赤字</div>
+            <div id="sim-kpi-net" class="font-serif-cn text-xl sm:text-2xl font-bold text-[#231f20] mt-1">¥0</div>
+            <div id="sim-kpi-engel" class="text-[11px] text-[#7c6f5e] mt-0.5">--</div>
+          </div>
+          <div class="rounded-xl bg-[#f3ecde] border border-[#e2d6c0] p-3.5">
+            <div class="text-xs text-[#6e6252]">全款买本时代一套房</div>
+            <div id="sim-kpi-house" class="font-serif-cn text-xl sm:text-2xl font-bold text-[#b8863b] mt-1">-- 年</div>
+            <div id="sim-kpi-house-note" class="text-[11px] text-[#7c6f5e] mt-0.5">按实际结余测算</div>
+          </div>
+        </div>
+
+        <!-- 模拟明细表 + 纯原生 SVG 可视化图表 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 space-y-2.5">
+            <h4 class="font-serif-cn font-bold text-base text-[#231f20] flex items-center gap-2 flex-wrap">
+              <i data-lucide="list-checks" class="w-4 h-4 text-[#a63429]"></i>
+              <span id="sim-list-title">生活开销逐项明细</span>
+              <span class="text-xs font-normal text-[#6e6252]">（含三餐、衣裳鞋袜、医药、日用、房租及娶妻养娃 · 悬停 <strong>?</strong> 看依据）</span>
+            </h4>
+            <div id="sim-breakdown-list" class="divide-y divide-[#e8decb] border border-[#e2d6c0] rounded-xl bg-[#fdfbf7] overflow-hidden"></div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-5">
+            <!-- 图表 1：零依赖 SVG 消费结构环形图 -->
+            <div class="rounded-xl border border-[#e2d6c0] bg-[#fdfbf7] p-4 space-y-3">
+              <h4 class="font-serif-cn font-bold text-sm text-[#231f20]">生活开销结构占比（三餐 / 衣袜 / 医药 / 日用 / 住行 / 养家）</h4>
+              <div id="svg-donut-container" class="w-full"></div>
+            </div>
+
+            <!-- 图表 2：零依赖 SVG 跨时代基础货币购买力对比柱状图 -->
+            <div class="rounded-xl border border-[#e2d6c0] bg-[#fdfbf7] p-4 space-y-3">
+              <h4 class="font-serif-cn font-bold text-sm text-[#231f20]">跨时代基础货币购买力对比（1 单位折合 RMB）</h4>
+              <div id="svg-bar-container" class="w-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-[#7c6f5e] py-4 border-t border-[#e0d5c1]">
+      考据基准：综合《居延汉简》《旧唐书》《通典》《东京梦华录》《宋史》《明史·食货志》《宛署杂记》《金瓶梅》《大清会典》《红楼梦》《上海市工人生活费指数》及中国银行历史档案等史料换算。将鼠标悬停于任意 <strong>?</strong> 即可查阅详细依据。
+    </footer>
+  </main>
+
+  <!-- 全局智能悬浮考据气泡（悬停 ? 自动弹出，无需点击） -->
+  <div id="hover-popover" class="fixed z-50 hidden w-[320px] sm:w-[370px] max-w-[92vw] pointer-events-auto">
+    <div class="popover-show scroll-card rounded-2xl overflow-hidden shadow-2xl border-2 border-[#b8863b]/80 bg-[#fbf8f1]">
+      <div class="bg-[#231f20] text-[#fbf8f1] px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="pop-title" class="font-serif-cn font-bold text-sm truncate">--</div>
+          <div id="pop-subtitle" class="text-[11px] text-amber-200/90 truncate">--</div>
+        </div>
+        <button id="btn-close-pop" type="button" class="sm:hidden p-1 text-stone-300 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-3.5 space-y-2.5 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-lg bg-[#f2ebdc] px-2.5 py-1.5 border border-[#e0d4be]">
+            <div class="text-[10px] text-[#6e6252]">人民币折算</div>
+            <div id="pop-rmb" class="font-serif-cn text-base font-bold text-[#a63429]">--</div>
+          </div>
+          <div class="rounded-lg bg-[#f2ebdc] px-2.5 py-1.5 border border-[#e0d4be]">
+            <div class="text-[10px] text-[#6e6252]">时代原价</div>
+            <div id="pop-ancient" class="font-serif-cn text-sm font-bold text-[#231f20] truncate">--</div>
+          </div>
+        </div>
+        <div class="bg-[#fdfbf7] border border-[#e5dac6] rounded-lg p-2.5 leading-relaxed text-[#3d352d]">
+          <span class="font-bold text-[#a63429]">史料出处：</span><span id="pop-source"></span>
+        </div>
+        <div class="bg-[#eff5f2] border border-[#cde0d8] rounded-lg p-2.5 leading-relaxed text-[#2d4a40]">
+          <span class="font-bold text-[#3d6b5e]">换算推导：</span><span id="pop-formula"></span>
+        </div>
+        <div class="bg-amber-50/80 border border-amber-200/70 rounded-lg p-2 leading-relaxed text-[#6b532b] text-[11px]">
+          <span class="font-bold">附注：</span><span id="pop-note"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结账判词弹窗 -->
+  <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+    <div class="popover-show scroll-card rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-[#a63429]/60">
+      <div class="bg-[#a63429] text-[#fbf8f1] px-5 py-4 flex items-center justify-between">
+        <h3 class="font-serif-cn font-bold text-lg">随身账房 · 结账判词</h3>
+        <button id="btn-close-receipt" type="button" class="p-1 rounded-lg text-amber-100 hover:bg-white/10 transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="receipt-body" class="p-5 space-y-3 text-sm"></div>
+      <div class="px-5 py-3 bg-[#f1e9da] border-t border-[#e0d4be] flex justify-end gap-2">
+        <button id="btn-receipt-close2" type="button" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-[#231f20] text-[#fbf8f1] hover:bg-[#3a3330] transition cursor-pointer">
+          继续逛市集
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

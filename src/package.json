@@ -1,0 +1,15 @@
+{
+  "name": "ancient-silver-museum",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "大千银两：用RMB，一键测算各朝代每月生活成本（知乎 AI Works 互动知识作品）",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

@@ -289,10 +289,10 @@ export function renderModeVisibility() {
 
   const tabM = document.getElementById('tab-market');
   const tabS = document.getElementById('tab-sim');
-  tabM.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer ' +
-    (isMarket ? 'bg-[#fbf8f1] text-[#231f20] shadow-sm' : 'text-[#6e6252] hover:text-[#231f20]');
-  tabS.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer ' +
-    (!isMarket ? 'bg-[#fbf8f1] text-[#231f20] shadow-sm' : 'text-[#6e6252] hover:text-[#231f20]');
+  const modeSwitcher = tabM.parentElement;
+  if (modeSwitcher) modeSwitcher.dataset.active = isMarket ? 'market' : 'sim';
+  tabM.setAttribute('aria-pressed', String(isMarket));
+  tabS.setAttribute('aria-pressed', String(!isMarket));
 }
 
 export function renderSimulation() {

@@ -127,11 +127,12 @@
             <span>一键模拟一年</span>
           </button>
 
-          <div class="inline-flex rounded-xl bg-[#ede5d5] p-1 border border-[#d6c7ae]">
-            <button id="tab-market" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer bg-[#fbf8f1] text-[#231f20] shadow-sm">
+          <div class="mode-switcher" data-active="market" role="group" aria-label="切换体验模式">
+            <span class="mode-switch-indicator" aria-hidden="true"></span>
+            <button id="tab-market" type="button" class="mode-switch-button" aria-pressed="true">
               自己去买
             </button>
-            <button id="tab-sim" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer text-[#6e6252] hover:text-[#231f20]">
+            <button id="tab-sim" type="button" class="mode-switch-button" aria-pressed="false">
               模拟账本
             </button>
           </div>

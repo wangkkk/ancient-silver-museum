@@ -1,3 +1,11 @@
+import hanImage from '../../assets/images/han.jpg';
+import tangImage from '../../assets/images/tang.jpg';
+import songImage from '../../assets/images/song.jpg';
+import mingImage from '../../assets/images/ming.jpg';
+import qingImage from '../../assets/images/qing.jpg';
+import beiyangImage from '../../assets/images/beiyang.jpg';
+import goldenImage from '../../assets/images/golden.jpg';
+import inflationImage from '../../assets/images/inflation.jpg';
 // 八大历史时代节点：史料物价、职业收入、衣袜、医药及娶妻养娃配置
 export const ERAS = [
   {
@@ -7,7 +15,7 @@ export const ERAS = [
     period: '约公元前 100 – 公元 50 年',
     title: '西汉长安与河西：五铢钱与半钱半谷的时代',
     subtitle: '汉承秦制以五铢钱通天下，官俸实行“半钱半谷”，《居延汉简》为我们保留了两千年前边塞小吏与百姓最真实的柴米衣食账单。',
-    image: './assets/images/han.jpg',
+    image: hanImage,
     particleStyle: 'gold',
     rmbPerUnit: 1100,
     unitLabel: '千钱(贯)',
@@ -164,7 +172,7 @@ export const ERAS = [
     period: '约公元 725–740 年',
     title: '盛唐长安西市：斗米十钱的黄金时代',
     subtitle: '开元盛世物阜民丰，《旧唐书》载东都米斗仅十钱。此时一贯铜钱（折一两银）的购买力高达今日两千余元。',
-    image: './assets/images/tang.jpg',
+    image: tangImage,
     particleStyle: 'lantern',
     rmbPerUnit: 2065,
     unitLabel: '贯 / 两',
@@ -330,7 +338,7 @@ export const ERAS = [
     period: '约公元 1050–1110 年',
     title: '北宋汴京虹桥：夜市不夜城与天价房',
     subtitle: '汴京外卖、点心与夜市小吃发达至极，一份炒肺仅 20 文；但首都开封寸土寸金，连宰相都感叹“虽宰执亦是赁屋”。',
-    image: './assets/images/song.jpg',
+    image: songImage,
     particleStyle: 'willow',
     rmbPerUnit: 700,
     unitLabel: '贯 / 两',
@@ -479,7 +487,7 @@ export const ERAS = [
     period: '约公元 1573–1620 年',
     title: '明代万历江南：白银帝国与市井账本',
     subtitle: '一条鞭法后白银通行天下，《宛署杂记》与《金瓶梅》细录每分每厘开销；但七品知县年正俸仅 45 两，堪称薄俸之最。',
-    image: './assets/images/ming.jpg',
+    image: mingImage,
     particleStyle: 'gold',
     rmbPerUnit: 660,
     unitLabel: '两白银',
@@ -628,7 +636,7 @@ export const ERAS = [
     period: '约公元 1736–1840 年',
     title: '清代乾隆前门：白银贬值与养廉银时代',
     subtitle: '全球七成白银涌入换取丝瓷茶，银价跌至明朝不足三分之一；知县全靠十倍以上的养廉银撑起门面。',
-    image: './assets/images/qing.jpg',
+    image: qingImage,
     particleStyle: 'autumn',
     rmbPerUnit: 200,
     unitLabel: '两白银',
@@ -793,7 +801,7 @@ export const ERAS = [
     period: '1912–1927 年（北平/北京）',
     title: '民国北洋北京：一块袁大头与八百元四合院',
     subtitle: '一块银元能买 8–10 斤猪肉或 10 尺棉布；鲁迅月薪三百大洋轻松在京购置四合院，而胡同车夫却仍在温饱线上挣扎。',
-    image: './assets/images/beiyang.jpg',
+    image: beiyangImage,
     particleStyle: 'willow',
     rmbPerUnit: 100,
     unitLabel: '块大洋',
@@ -951,7 +959,7 @@ export const ERAS = [
     period: '1928–1936 年（上海滩）',
     title: '民国黄金十年上海：十里洋场与亭子间沪漂',
     subtitle: '南京路百货林立、GDP年增近10%，但上海房价与租房“顶费”惊人；鲁迅月入三百元仍吐槽“连吸空气也要钱”。',
-    image: './assets/images/golden.jpg',
+    image: goldenImage,
     particleStyle: 'lantern',
     rmbPerUnit: 100,
     unitLabel: '元(银元/法币)',
@@ -1110,7 +1118,7 @@ export const ERAS = [
     period: '1948 年秋 – 1949 年春（上海）',
     title: '1948–1949 金圆券狂潮：“粒米百元”的货币崩盘',
     subtitle: '金圆券以 1:300万 取代法币后仍疯狂滥发，1949 年 5 月上海一石大米飙至 4.4 亿元金圆券，市民发薪立刻扛麻袋钞票抢米。',
-    image: './assets/images/inflation.jpg',
+    image: inflationImage,
     particleStyle: 'autumn',
     rmbPerUnit: 1,
     unitLabel: '百万金圆券',
